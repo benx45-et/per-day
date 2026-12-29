@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="36dp"
+        android:gravity="center_vertical">
+
+        <TextView android:id="@+id/tab_vocab" style="@style/Tab" android:text="Words" />
+        <TextView android:id="@+id/tab_grammar" style="@style/Tab" android:text="Grammar" />
+        <TextView android:id="@+id/tab_math" style="@style/Tab" android:text="Formulas" />
+
+        <TextView
+            android:id="@+id/badge"
+            android:layout_width="44dp"
+            android:layout_height="26dp"
+            android:background="@drawable/badge"
+            android:gravity="center"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView android:id="@+id/previous" style="@style/Arrow" android:text="◀" android:contentDescription="Previous" />
+        <TextView android:id="@+id/next" style="@style/Arrow" android:text="▶" android:contentDescription="Next" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingTop="6dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.2"
+            android:orientation="vertical">
+
+            <TextView android:id="@+id/left_label" style="@style/Label" />
+            <TextView android:id="@+id/title" style="@style/Body" android:textSize="18sp" android:textStyle="bold" android:maxLines="2" />
+            <TextView android:id="@+id/meaning" style="@style/Body" android:maxLines="3" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="1dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:background="#66FFFFFF" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView android:id="@+id/right_label" style="@style/Label" />
+            <TextView android:id="@+id/side" style="@style/Body" android:maxLines="5" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
