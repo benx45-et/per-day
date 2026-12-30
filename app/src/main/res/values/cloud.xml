@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Supabase > Project Settings. Use the PUBLISHABLE (or "anon") key only.
-         Never put the secret or service_role key here. -->
-    <string name="supabase_url" translatable="false"></string>
-    <string name="supabase_key" translatable="false"></string>
-</resources>
