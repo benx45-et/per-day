@@ -12,12 +12,15 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.text.DateFormat;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeSet;
 import java.util.UUID;
 
 /**
@@ -210,6 +213,21 @@ final class Store implements Core.Memory {
             }
         }
         return out;
+    }
+
+    /** Days in a row, ending today or yesterday, with any learning activity. */
+    int streak() {
+        TreeSet<Long> days = new TreeSet<>();
+        try (Cursor q = db.rawQuery("SELECT at FROM history", null)) {
+            while (q.moveToNext()) {
+                days.add(Instant.ofEpochMilli(q.getLong(0)).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay());
+            }
+        }
+        long day = today();
+        if (!days.contains(day)) day--;
+        int n = 0;
+        while (days.contains(day - n)) n++;
+        return n;
     }
 
     // ---- sync ----

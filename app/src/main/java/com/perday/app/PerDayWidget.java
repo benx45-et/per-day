@@ -36,6 +36,11 @@ public class PerDayWidget extends AppWidgetProvider {
         Core.Item item = s.current(cat);
 
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+        v.setInt(R.id.root, "setBackgroundResource",
+                WidgetStyle.background(WidgetStyle.style(s), WidgetStyle.shape(s)));
+        float dp = c.getResources().getDisplayMetrics().density;
+        int side = Math.round((WidgetStyle.shape(s) == 2 ? 26 : 12) * dp), edge = Math.round(12 * dp);
+        v.setViewPadding(R.id.root, side, edge, side, edge);
         int[] tabs = {R.id.tab_vocab, R.id.tab_grammar, R.id.tab_math};
         for (int n = 0; n < 3; n++) {
             v.setInt(tabs[n], "setBackgroundResource", n == tab ? R.drawable.pill : 0);

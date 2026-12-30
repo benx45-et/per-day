@@ -4,7 +4,8 @@
         <item name="android:colorAccent">#216CFF</item>
         <item name="android:windowBackground">#F5F7FC</item>
         <item name="android:statusBarColor">#F5F7FC</item>
-        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+        <item name="android:fontFamily">@font/poppins_regular</item>
     </style>
     <style name="Tab">
         <item name="android:layout_width">0dp</item>

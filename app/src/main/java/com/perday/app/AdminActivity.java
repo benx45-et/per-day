@@ -60,7 +60,6 @@ public class AdminActivity extends Screen {
     private void render() {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(BG);
-        scroll.setFitsSystemWindows(true);
         page = column();
         page.setPadding(dp(20), dp(16), dp(20), dp(24));
         scroll.addView(page);

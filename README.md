@@ -1,4 +1,4 @@
-# Per Day (version 0.2)
+# Per Day (version 0.4)
 
 ## Get the APK (free)
 1. Create a new repository on github.com.
@@ -29,6 +29,15 @@ The app works as a guest app without this.
 
 7. In the app tap Sign in. The Admin dashboard button appears.
 
+## Email sign-in links
+1. Supabase > Authentication > URL Configuration: add `perday://login` to **Redirect URLs**.
+2. Supabase's built-in email only reaches your own team's addresses, about 2 per hour.
+   For other users, set up **custom SMTP** in Authentication settings with an email provider.
+3. Open the link on the same phone that asked for it. If an email app's own browser does nothing,
+   open the link in the phone's main browser.
+
+Password sign-in still works without any of this.
+
 ## Written but not yet compiled or run on a phone
 Learning screens, own items, history, widget, reminders, account request and sign in,
 sync, admin dashboard.
@@ -52,3 +61,5 @@ sync, admin dashboard.
 - Reminders are inexact and can arrive some minutes late.
 
 `tests/security_test.sql` checks the database rules on a local PostgreSQL (not on real Supabase).
+
+Illustrations and icons come from `tools/art.py` (original artwork). The Poppins font is licensed under the SIL Open Font License.

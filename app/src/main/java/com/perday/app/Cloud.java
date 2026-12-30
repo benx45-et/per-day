@@ -8,7 +8,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URLDecoder;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -41,14 +45,54 @@ final class Cloud {
         JSONObject r = new JSONObject(send("POST", "/auth/v1/token?grant_type=password",
                 body.toString(), null, null));
         keep(r);
+        started(r.getJSONObject("user").getString("id"), email);
+    }
+
+    private void started(String id, String email) throws IOException, JSONException {
         session.edit().putString("email", email).apply();
         Store s = new Store(context);
         String owner = s.string("local.owner", "");
-        String id = r.getJSONObject("user").getString("id");
         // Never mix one account's private data into another. Guest data has no owner and is kept.
         if (!owner.isEmpty() && !owner.equals(id)) s.wipeUser();
         s.set("local.owner", id);
         refreshStatus();
+    }
+
+    /** Emails a one-time sign-in link. A new address also becomes an access request. */
+    void sendLink(String name, String email) throws IOException, JSONException {
+        JSONObject body = new JSONObject().put("email", email).put("create_user", true);
+        if (!name.isEmpty()) body.put("data", new JSONObject().put("full_name", name));
+        send("POST", "/auth/v1/otp?redirect_to=" + URLEncoder.encode("perday://login", "UTF-8"),
+                body.toString(), null, null);
+        session.edit().putString("linkEmail", email).putLong("linkAt", System.currentTimeMillis()).apply();
+    }
+
+    /**
+     * Finishes sign in from perday://login#access_token=...
+     * Any app can open such a link, so it is only accepted if this phone asked for one
+     * in the last hour and the account is the same email address.
+     */
+    String acceptLink(String fragment) throws IOException, JSONException {
+        Map<String, String> values = new HashMap<>();
+        for (String pair : (fragment == null ? "" : fragment).split("&")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0) values.put(pair.substring(0, eq), URLDecoder.decode(pair.substring(eq + 1), "UTF-8"));
+        }
+        String access = values.get("access_token"), refresh = values.get("refresh_token");
+        if (access == null || refresh == null) {
+            throw new IOException("This link did not work or has expired. Ask for a new one.");
+        }
+        String asked = session.getString("linkEmail", "");
+        if (asked.isEmpty() || System.currentTimeMillis() - session.getLong("linkAt", 0) > 3_600_000L) {
+            throw new IOException("Ask for a new sign-in link from this phone.");
+        }
+        JSONObject user = new JSONObject(send("GET", "/auth/v1/user", null, access, null));
+        if (!user.getString("email").equalsIgnoreCase(asked)) {
+            throw new IOException("This link is for a different email address.");
+        }
+        session.edit().putString("access", access).putString("refresh", refresh).remove("linkEmail").apply();
+        started(user.getString("id"), asked);
+        return sync();
     }
 
     private void keep(JSONObject r) throws JSONException {
@@ -59,11 +103,12 @@ final class Cloud {
     /** pending, approved, rejected or suspended. Also remembers the admin flag. */
     String refreshStatus() throws IOException, JSONException {
         Store s = new Store(context);
-        JSONArray rows = new JSONArray(call("GET", "/rest/v1/profiles?select=status,is_admin&id=eq."
+        JSONArray rows = new JSONArray(call("GET", "/rest/v1/profiles?select=status,is_admin,full_name&id=eq."
                 + s.string("local.owner", ""), null, null));
         if (rows.length() == 0) throw new IOException("Profile not found. Was schema.sql run?");
         JSONObject me = rows.getJSONObject(0);
         s.set("local.status", me.getString("status"));
+        s.set("local.name", me.optString("full_name"));
         s.set("local.admin", me.getBoolean("is_admin") ? "1" : "0");
         return me.getString("status");
     }
@@ -118,6 +163,7 @@ final class Cloud {
         if (approved) s.wipeUser();
         else {
             s.set("local.status", "");
+            s.set("local.name", "");
             s.set("local.admin", "0");
         }
     }

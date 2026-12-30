@@ -2,7 +2,6 @@ package com.perday.app;
 
 import android.app.Activity;
 import android.graphics.Color;
-import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.text.InputType;
 import android.view.Gravity;
@@ -14,8 +13,9 @@ import android.widget.Toast;
 
 /** The shared design system: colors, cards, buttons and fields. */
 abstract class Screen extends Activity {
-    static final int NAVY = 0xFF010E4A, BLUE = 0xFF216CFF, BG = 0xFFF5F7FC,
-            INK = 0xFF14213D, MUTED = 0xFF5B6580, RED = 0xFFD32F2F, PALE = 0xFFD6E4FF;
+    static final int NAVY = 0xFF26246B, BLUE = 0xFF0A84D6, BG = 0xFFF6F6F9,
+            INK = 0xFF22223B, MUTED = 0xFF66687A, RED = 0xFFD32F2F, PALE = 0xFFFFFFFF,
+            ORANGE = 0xFFFFAB2B, GREEN = 0xFF00A857, PINK = 0xFFFFB9B9, AQUA = 0xFFB7E0E9, ROYAL = 0xFF2979E8, DARK = 0xFF1C1A3D;
 
     interface Job { String run() throws Exception; }
 
@@ -62,12 +62,8 @@ abstract class Screen extends Activity {
     LinearLayout card(boolean brand) {
         LinearLayout c = column();
         c.setPadding(dp(20), dp(18), dp(20), dp(18));
-        GradientDrawable d = round(Color.WHITE);
-        if (brand) {
-            d.setOrientation(GradientDrawable.Orientation.TL_BR);
-            d.setColors(new int[] {NAVY, BLUE});
-        }
-        c.setBackground(d);
+        c.setBackground(round(brand ? ROYAL : Color.WHITE));
+        c.setElevation(dp(3));
         page.addView(c, spaced());
         return c;
     }
@@ -118,14 +114,14 @@ abstract class Screen extends Activity {
         t.setTextSize(sp);
         t.setTextColor(color);
         t.setPadding(0, dp(3), 0, dp(3));
-        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setTypeface(getResources().getFont(bold ? R.font.poppins_bold : R.font.poppins_regular));
         return t;
     }
 
     GradientDrawable round(int color) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(dp(20));
+        d.setCornerRadius(dp(16));
         return d;
     }
 
